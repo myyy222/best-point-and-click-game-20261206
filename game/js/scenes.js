@@ -72,6 +72,12 @@ const LINES = {
   bramWaitingSpecs: [
     ['Bram', 'My spectacles, lad. Check the cliff — that thieving gull has been at my things all week.'],
   ],
+  // Bram's waiting lines cycle, so repeat clicks never repeat the same line.
+  bramNags: [
+    [['Bram', 'My spectacles, lad. Check the cliff — that thieving gull has been at my things all week.']],
+    [['Bram', 'No spectacles, no key. The gull took them, and the gull keeps them — unless you have something she wants.']],
+    [['Bram', 'The ship will not wait for my eyesight, Wren. Hurry.']],
+  ],
   bramSpecs: [
     ['Bram', 'My spectacles! You found them! Put them here — ah, yes, now I can see again.'],
     ['Bram', "The manual says: oil first, then a spark. The oil is in the storeroom below, and the flint sits on the high shelf — you'll need to shift that crate to reach it."],
@@ -145,6 +151,12 @@ const LINES = {
   ],
   shelfFlint: [
     ['Wren', 'Standing on the crate, I can just reach it — the flint, cold and sharp.'],
+  ],
+  catKnocks: [
+    ['Wren', 'The cat stretches, leaps up onto the shelf — and knocks the flint clean off! It clatters to the floor by my feet.'],
+  ],
+  shelfFlintFloor: [
+    ['Wren', 'There it is, on the floor where the cat knocked it — the flint, cold and sharp.'],
   ],
   shelfEmpty: [
     ['Wren', 'The shelf holds a rope coil, a jar and a tin. Nothing else I need.'],

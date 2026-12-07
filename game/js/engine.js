@@ -24,9 +24,10 @@ const Engine = (() => {
       metBram: false, hasFish: false, gaveFish: false, gullGone: false,
       hasSpecs: false, gaveSpecs: false, hasKey: false, doorOpen: false,
       hasOilCan: false, oilFull: false, hasFlint: false, crateMoved: false,
-      lampOiled: false, lampLit: false, pettedCat: false,
+      flintOnFloor: false, lampOiled: false, lampLit: false, pettedCat: false,
     };
   }
+  let bramNag = 0; // cycles Bram's waiting lines so repeats never feel stiff
 
   function reset() {
     scene = 'cliff';
@@ -149,6 +150,13 @@ const Engine = (() => {
         return;
       case 'shelf':
         if (flags.hasFlint) { Dialogue.say(LINES.shelfEmpty); return; }
+        if (flags.flintOnFloor) {
+          flags.hasFlint = true;
+          Inventory.add('flint');
+          AudioSys.pickup();
+          Dialogue.say(LINES.shelfFlintFloor);
+          return;
+        }
         if (!flags.crateMoved) { Dialogue.say(LINES.shelfHigh); return; }
         flags.hasFlint = true;
         Inventory.add('flint');
@@ -163,6 +171,16 @@ const Engine = (() => {
         return;
       case 'cat':
         if (flags.lampLit) { Dialogue.say(LINES.catAwake); return; }
+        // Petting the cat before the flint is taken: she leaps onto the
+        // shelf and knocks the flint to the floor — the crate is no longer
+        // needed. An optional shortcut for a curious player.
+        if (!flags.hasFlint && !flags.flintOnFloor) {
+          flags.flintOnFloor = true;
+          flags.pettedCat = true;
+          AudioSys.thud();
+          Dialogue.say(LINES.catKnocks);
+          return;
+        }
         flags.pettedCat = true;
         AudioSys.click();
         Dialogue.say(LINES.catSleep);
@@ -226,7 +244,12 @@ const Engine = (() => {
       Dialogue.say(LINES.bramFirst);
       return;
     }
-    if (!flags.gaveSpecs) { Dialogue.say(LINES.bramWaitingSpecs); return; }
+    if (!flags.gaveSpecs) {
+      const nag = LINES.bramNags[bramNag % LINES.bramNags.length];
+      bramNag++;
+      Dialogue.say(nag);
+      return;
+    }
     if (!flags.doorOpen) { Dialogue.say(LINES.bramKey); return; }
     Dialogue.say(LINES.bramKey);
   }
@@ -246,7 +269,9 @@ const Engine = (() => {
     document.getElementById('win-text').textContent =
       'The beam sweeps out over the black water, and far off, the ship answers with her horn. Gull Rock will not go dark tonight — not while Wren keeps the light.';
     document.getElementById('win-stats').textContent =
-      'Finished in ' + mm + ':' + ss + '  ·  ' + steps + ' actions  ·  Gull Rock, 6 December';
+      steps > 0
+        ? 'Finished in ' + mm + ':' + ss + '  ·  ' + steps + ' actions  ·  Gull Rock, 6 December'
+        : 'Gull Rock, 6 December';
     document.getElementById('win-overlay').hidden = false;
   }
 
@@ -278,6 +303,8 @@ const Engine = (() => {
     for (const hs of sc.hotspots) {
       ART.drawHotspotGlow(c, hs, t, hovered === hs);
     }
+    // labels last, so the glow never washes out text
+    ART.drawLabels(c, scene);
     // characters
     if (scene === 'cliff') {
       ART.drawGull(c, 420, 468, flags.gullGone, t);

@@ -248,31 +248,54 @@ const ART = (() => {
     ctx.strokeStyle = '#1c1230'; ctx.lineWidth = 10;
     ctx.beginPath(); ctx.arc(1050, 170, 90, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(1050, 80); ctx.lineTo(1050, 260); ctx.moveTo(960, 170); ctx.lineTo(1140, 170); ctx.stroke();
-    // the great lamp: brass base + Fresnel glass
+    // the great lamp: brass base + domed cap + Fresnel lens
     const lx = 640, ly = 300;
+    // domed cap
+    ctx.fillStyle = '#8a6420';
+    ctx.beginPath(); ctx.arc(lx, ly - 60, 70, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#6b4a1a';
+    ctx.fillRect(lx - 90, ly - 64, 180, 10);
+    // brass base
     ctx.fillStyle = '#6b4a1a';
     ctx.fillRect(lx - 70, ly + 120, 140, 40);
     ctx.fillStyle = '#8a6420';
     ctx.fillRect(lx - 50, ly + 80, 100, 44);
-    // glass panels
-    ctx.fillStyle = state.lampLit ? '#ffe9a8' : '#2c2440';
+    // glass: dark backing, then Fresnel rings around the burner
+    ctx.fillStyle = state.lampLit ? '#7a5a28' : '#241d33';
     rr(ctx, lx - 90, ly - 60, 180, 150, 20); ctx.fill();
-    ctx.strokeStyle = '#8a6420'; ctx.lineWidth = 6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(138,100,32,0.7)'; ctx.lineWidth = 3;
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath(); ctx.moveTo(lx + i * 60, ly - 60); ctx.lineTo(lx + i * 60, ly + 90); ctx.stroke();
+    ctx.save();
+    rr(ctx, lx - 90, ly - 60, 180, 150, 20); ctx.clip();
+    ctx.strokeStyle = state.lampLit ? 'rgba(255,214,120,0.9)' : 'rgba(180,160,200,0.35)';
+    ctx.lineWidth = 3;
+    for (let r = 18; r <= 90; r += 18) {
+      ctx.beginPath(); ctx.arc(lx, ly + 15, r, 0, Math.PI * 2); ctx.stroke();
     }
+    // central burner: a dark wick while unlit, a flickering flame once lit
+    if (state.lampLit) {
+      const fg = ctx.createRadialGradient(lx, ly + 15, 4, lx, ly + 15, 34);
+      fg.addColorStop(0, 'rgba(255,250,220,1)');
+      fg.addColorStop(0.5, 'rgba(255,190,80,0.9)');
+      fg.addColorStop(1, 'rgba(255,150,40,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(lx, ly + 15, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff8dc';
+      ctx.beginPath(); ctx.ellipse(lx, ly + 12, 8, 14 + Math.sin(t * 0.008) * 2, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#1c1626';
+      ctx.beginPath(); ctx.ellipse(lx, ly + 15, 10, 18, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // brass frame + crossbars over the glass
+    ctx.strokeStyle = '#8a6420'; ctx.lineWidth = 6;
+    rr(ctx, lx - 90, ly - 60, 180, 150, 20); ctx.stroke();
+    ctx.strokeStyle = 'rgba(138,100,32,0.8)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(lx, ly - 60); ctx.lineTo(lx, ly + 90); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(lx - 90, ly + 15); ctx.lineTo(lx + 90, ly + 15); ctx.stroke();
     if (state.lampLit) {
       const lg = ctx.createRadialGradient(lx, ly + 15, 10, lx, ly + 15, 260);
       lg.addColorStop(0, 'rgba(255,233,168,0.85)');
       lg.addColorStop(1, 'rgba(255,233,168,0)');
       ctx.fillStyle = lg; ctx.fillRect(lx - 280, ly - 240, 560, 520);
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath(); ctx.arc(lx, ly + 15, 22, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.beginPath(); ctx.ellipse(lx - 30, ly - 20, 40, 50, -0.4, 0, Math.PI * 2); ctx.fill();
     }
     // oil stain / dry wick note under the lamp
     if (!state.lampOiled) {
@@ -284,16 +307,10 @@ const ART = (() => {
     ctx.fillRect(80, 420, 260, 22);
     ctx.fillStyle = '#3a2210';
     ctx.fillRect(95, 442, 16, 90); ctx.fillRect(310, 442, 16, 90);
-    // brass plaque / manual on the wall
+    // brass plaque / manual on the wall (plate here, text in drawLabels)
     ctx.fillStyle = '#c9a44a';
     rr(ctx, 180, 120, 130, 90, 6); ctx.fill();
     ctx.strokeStyle = '#6b4a1a'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#3a2c10';
-    ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText('LAMP MANUAL', 245, 145);
-    ctx.font = '12px Georgia';
-    ctx.fillText('oil first,', 245, 168);
-    ctx.fillText('then a spark', 245, 186);
     // stairs down, right: stone steps descending into the dark
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = '#4a3222';
@@ -338,12 +355,21 @@ const ART = (() => {
     ctx.beginPath(); ctx.arc(930, 188, 16, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#7a6a4a'; ctx.fillRect(1000, 168, 26, 32);
     ctx.fillStyle = '#5a6a7a'; ctx.fillRect(1060, 172, 30, 28);
-    // the flint, glinting
-    if (!state.hasFlint) {
+    // the flint, glinting (bigger than the clutter, so it reads as usable)
+    if (!state.hasFlint && !state.flintOnFloor) {
       ctx.fillStyle = '#3a3a44';
-      ctx.beginPath(); ctx.moveTo(1100, 200); ctx.lineTo(1130, 188); ctx.lineTo(1136, 200); ctx.lineTo(1108, 204); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillRect(1112, 192, 4, 4);
+      ctx.beginPath(); ctx.moveTo(1096, 202); ctx.lineTo(1132, 186); ctx.lineTo(1140, 202); ctx.lineTo(1106, 206); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(1112, 190, 6, 6);
+      ctx.fillStyle = '#c9a44a';
+      ctx.fillRect(1108, 200, 2, 2);
+    }
+    // flint knocked to the floor by the cat
+    if (state.flintOnFloor && !state.hasFlint) {
+      ctx.fillStyle = '#3a3a44';
+      ctx.beginPath(); ctx.moveTo(628, 528); ctx.lineTo(656, 516); ctx.lineTo(662, 528); ctx.lineTo(634, 532); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(642, 520, 5, 5);
     }
     // big oil barrel with tap
     ctx.fillStyle = '#5a3418';
@@ -351,9 +377,7 @@ const ART = (() => {
     ctx.strokeStyle = '#2c1a10'; ctx.lineWidth = 4; ctx.stroke();
     ctx.strokeStyle = '#2c1a10'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(300, 360); ctx.lineTo(450, 360); ctx.moveTo(300, 460); ctx.lineTo(450, 460); ctx.stroke();
-    ctx.fillStyle = '#c9a44a';
-    ctx.font = 'bold 20px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText('OIL', 375, 420);
+    // barrel label is drawn in drawLabels (after the hotspot glow)
     ctx.fillStyle = '#8a6420';
     ctx.fillRect(440, 430, 30, 12);
     ctx.beginPath(); ctx.arc(472, 436, 6, 0, Math.PI * 2); ctx.fill();
@@ -472,6 +496,28 @@ const ART = (() => {
     ctx.restore();
   }
 
+  // Object labels, drawn AFTER the hotspot glow so the glow never washes
+  // text out (the plaque and the barrel label used to sit under it).
+  function drawLabels(ctx, scene) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 4;
+    if (scene === 'lamp') {
+      ctx.fillStyle = '#3a2c10';
+      ctx.font = 'bold 15px Georgia';
+      ctx.fillText('LAMP MANUAL', 245, 145);
+      ctx.font = '12px Georgia';
+      ctx.fillText('oil first,', 245, 168);
+      ctx.fillText('then a spark', 245, 186);
+    } else if (scene === 'store') {
+      ctx.fillStyle = '#c9a44a';
+      ctx.font = 'bold 20px Georgia';
+      ctx.fillText('OIL', 375, 420);
+    }
+    ctx.restore();
+  }
+
   function drawHotspotGlow(ctx, hs, t, hovered) {
     const cx = hs.x + hs.w / 2, cy = hs.y + hs.h / 2;
     const pulse = 0.5 + 0.5 * Math.sin(t * 0.002 + hs.x);
@@ -531,5 +577,5 @@ const ART = (() => {
     ctx.restore();
   }
 
-  return { W, H, paintCliff, paintLampRoom, paintStoreroom, drawWren, drawBram, drawGull, drawCat, drawHotspotGlow, drawIcon };
+  return { W, H, paintCliff, paintLampRoom, paintStoreroom, drawWren, drawBram, drawGull, drawCat, drawHotspotGlow, drawLabels, drawIcon };
 })();
