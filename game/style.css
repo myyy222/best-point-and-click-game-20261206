@@ -1,0 +1,87 @@
+/* The Last Light of Gull Rock — layout and styling. One job: make the page look like a game. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #14101d; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f3e9d2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#stage { width: 1280px; height: 800px; background: #1c1626; box-shadow: 0 0 60px rgba(0,0,0,.8); }
+#topbar {
+  height: 40px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: linear-gradient(#2b2138, #1c1626);
+  border-bottom: 1px solid #4a3a5e;
+}
+#title { font-size: 17px; letter-spacing: 2px; color: #ffd98a; text-transform: uppercase; }
+#topbtns button {
+  font-family: inherit; font-size: 13px; color: #f3e9d2; background: #3a2c4d;
+  border: 1px solid #6b5583; border-radius: 6px; padding: 4px 10px; cursor: pointer;
+}
+#topbtns button:hover { background: #4d3a66; }
+#scene-wrap { position: relative; width: 1280px; height: 600px; }
+#scene { display: block; width: 1280px; height: 600px; cursor: default; }
+#tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: rgba(20, 14, 32, .92); color: #ffe9a8; border: 1px solid #8a6fb0;
+  border-radius: 6px; padding: 4px 9px; font-size: 14px; white-space: nowrap;
+}
+#inventory {
+  height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  background: linear-gradient(#241b31, #1a1424); border-top: 1px solid #4a3a5e;
+  border-bottom: 1px solid #4a3a5e;
+}
+#inventory .inv-label { font-size: 13px; letter-spacing: 2px; color: #b9a4d6; text-transform: uppercase; margin-right: 4px; }
+.inv-slot {
+  width: 44px; height: 44px; border: 2px solid #6b5583; border-radius: 8px;
+  background: #2b2138; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative;
+}
+.inv-slot:hover { border-color: #ffd98a; }
+.inv-slot.selected { border-color: #ffd98a; box-shadow: 0 0 10px #ffd98a; background: #4d3a22; }
+.inv-slot canvas { width: 38px; height: 38px; }
+.inv-slot .inv-name {
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: #ffe9a8; white-space: nowrap; display: none;
+}
+.inv-slot:hover .inv-name { display: block; }
+#dialogue {
+  height: 104px; padding: 10px 16px; background: linear-gradient(#241b31, #171022);
+  position: relative; cursor: pointer;
+}
+#speaker { color: #ffd98a; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+#line { font-size: 17px; line-height: 1.45; color: #f3e9d2; min-height: 48px; }
+#continue {
+  position: absolute; right: 14px; bottom: 8px; font-size: 12px; color: #b9a4d6;
+  animation: blink 1.2s infinite;
+}
+@keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+#win-overlay[hidden], #title-overlay[hidden] { display: none; }
+#win-overlay {
+  position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 6, 20, .55);
+}
+#win-card {
+  text-align: center; background: rgba(28, 20, 44, .96); border: 2px solid #ffd98a;
+  border-radius: 14px; padding: 28px 44px; box-shadow: 0 0 40px rgba(255, 217, 138, .35);
+}
+#win-title { font-size: 34px; letter-spacing: 4px; color: #ffd98a; margin-bottom: 10px; }
+#win-text { font-size: 17px; line-height: 1.5; max-width: 520px; margin: 0 auto 10px; }
+#win-stats { font-size: 14px; color: #b9a4d6; margin-bottom: 16px; }
+#btn-again {
+  font-family: inherit; font-size: 16px; color: #1c1626; background: #ffd98a;
+  border: none; border-radius: 8px; padding: 9px 22px; cursor: pointer;
+}
+#btn-again:hover { background: #ffe9a8; }
+#title-overlay {
+  position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: rgba(12, 8, 22, .45);
+  cursor: pointer; text-align: center;
+}
+#title-big {
+  font-size: 56px; line-height: 1.1; color: #ffe9a8; letter-spacing: 3px;
+  text-shadow: 0 3px 0 #7a4a12, 0 6px 24px rgba(0,0,0,.7);
+}
+#title-sub { margin-top: 14px; font-size: 18px; color: #f3e9d2; text-shadow: 0 2px 8px rgba(0,0,0,.8); }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Light of Gull Rock — a point and click adventure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="topbar">
+    <div id="title">The Last Light of Gull Rock</div>
+    <div id="topbtns">
+      <button id="btn-sound" type="button" title="Sound on / off">Sound: on</button>
+      <button id="btn-restart" type="button" title="Restart the game">Restart</button>
+    </div>
+  </header>
+  <div id="scene-wrap">
+    <canvas id="scene" width="1280" height="600"></canvas>
+    <div id="tooltip" hidden></div>
+    <div id="win-overlay" hidden>
+      <div id="win-card">
+        <div id="win-title">THE LIGHT IS LIT</div>
+        <div id="win-text"></div>
+        <div id="win-stats"></div>
+        <button id="btn-again" type="button">Play again</button>
+      </div>
+    </div>
+    <div id="title-overlay">
+      <div id="title-big">The Last Light<br>of Gull Rock</div>
+      <div id="title-sub">A point and click adventure &mdash; click anywhere to begin</div>
+    </div>
+  </div>
+  <div id="inventory" aria-label="Inventory"></div>
+  <div id="dialogue">
+    <div id="speaker">Wren</div>
+    <div id="line">Click anywhere to begin.</div>
+    <div id="continue">click to continue</div>
+  </div>
+</div>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
